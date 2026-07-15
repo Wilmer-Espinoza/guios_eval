@@ -1,0 +1,16 @@
+<nav class="mb-7 max-w-full overflow-hidden rounded-2xl border border-slate-200/80 bg-white px-4 py-5 shadow-card sm:px-6" aria-label="Progreso de la evaluación">
+  <ol class="grid grid-cols-2 gap-x-3 gap-y-5 {% if is_new %}md:grid-cols-4{% else %}md:grid-cols-5{% endif %}">
+    {% if is_new %}
+      <li class="stepper-item stepper-active"><span class="stepper-circle">1</span><span class="stepper-label">Datos generales</span></li>
+      <li class="stepper-item"><span class="stepper-circle">2</span><span class="stepper-label">Factores relevantes</span></li>
+      <li class="stepper-item"><span class="stepper-circle">3</span><span class="stepper-label">Subfactores</span></li>
+      <li class="stepper-item"><span class="stepper-circle">4</span><span class="stepper-label">Resultado</span></li>
+    {% else %}
+      {% for item in stepper_steps %}
+        <li class="stepper-item {% if item.active %}stepper-active{% elif item.completed %}stepper-completed{% endif %}">
+          {% if item.accessible %}<a class="contents" href="{% url item.url_name evaluation.id %}"><span class="stepper-circle">{% if item.completed %}✓{% else %}{{ item.number }}{% endif %}</span><span class="stepper-label">{{ item.label }}</span></a>{% else %}<span class="stepper-circle">{{ item.number }}</span><span class="stepper-label">{{ item.label }}</span>{% endif %}
+        </li>
+      {% endfor %}
+    {% endif %}
+  </ol>
+</nav>

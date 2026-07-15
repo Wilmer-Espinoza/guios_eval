@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Reportes generados{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div>
+    <p class="text-sm font-semibold text-guios-blue">Documentos de evaluación</p>
+    <h1 class="mt-1 text-3xl font-bold tracking-tight">Reportes generados</h1>
+    <p class="mt-2 text-sm text-guios-muted">Versiones reales emitidas a partir de resultados vigentes.</p>
+  </div>
+</section>
+
+<section class="table-shell">
+  {% if reports %}
+  <div class="max-w-full overflow-x-auto overscroll-x-contain">
+    <table class="data-table w-full min-w-[980px] text-left">
+      <thead class="border-b border-slate-200 bg-slate-50 text-xs font-bold uppercase tracking-wider text-guios-muted">
+        <tr><th class="px-5 py-4">Evaluación</th><th class="px-4 py-4">Organización</th><th class="px-4 py-4">Software</th><th class="px-4 py-4">Versión</th><th class="px-4 py-4">Generado</th><th class="px-4 py-4">Estado</th><th class="px-5 py-4 text-right">Acciones</th></tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+      {% for report in reports %}
+        <tr>
+          <td class="px-5 py-4 text-sm font-semibold">#{{ report.evaluation_id }}</td>
+          <td class="px-4 py-4 text-sm">{{ report.evaluation.organization.nombre }}</td>
+          <td class="px-4 py-4 text-sm">{{ report.evaluation.software.nombre }}</td>
+          <td class="px-4 py-4 text-sm">v{{ report.version }}</td>
+          <td class="px-4 py-4 text-sm text-guios-muted">{{ report.generated_at|date:"d/m/Y H:i" }}<br><span class="text-xs">{{ report.generated_by.get_full_name|default:report.generated_by.username }}</span></td>
+          <td class="px-4 py-4"><span class="rounded-full px-3 py-1 text-xs font-bold {% if report.status == 'GENERADO' %}bg-emerald-100 text-emerald-700{% else %}bg-slate-100 text-slate-500{% endif %}">{{ report.get_status_display }}</span></td>
+          <td class="px-5 py-4"><div class="flex justify-end gap-2">
+            {% if report.status == 'GENERADO' %}
+              <a class="table-action" href="{% url 'reports:preview' report.id %}">Ver</a>
+              <a class="table-action" href="{% url 'reports:download_pdf' report.id %}">Descargar PDF</a>
+              {# El versionado se conserva internamente; la interfaz expone solo ver y descargar. #}
+            {% else %}
+              <span class="rounded-xl bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-500" title="La evaluación cambió; recalcule el resultado">Reporte invalidado por cambios posteriores</span>
+            {% endif %}
+          </div></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="px-6 py-16 text-center"><h2 class="font-bold">Sin reportes generados</h2><p class="mt-2 text-sm text-guios-muted">Complete una evaluación y genere su resultado para emitir el primer reporte.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Resultado pendiente{% endblock %}
+{% block content %}
+  <section class="mb-6"><p class="text-sm font-semibold text-guios-blue">{{ evaluation.software.nombre }} · {{ evaluation.organization.nombre }}</p><h1 class="mt-1 text-3xl font-bold tracking-tight">Resultado y recomendación</h1></section>
+  {% include "evaluations/components/stepper.html" %}
+  {% include "ai_assistant/section_help.html" %}
+  <article class="card p-8">
+    <div class="grid min-h-72 place-items-center rounded-2xl border border-dashed border-blue-200 bg-blue-50/40 p-8 text-center">
+      <div><span class="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-guios-soft-blue text-2xl text-guios-blue">✓</span><h2 class="mt-4 text-lg font-bold">{% if invalidated_result %}Resultado invalidado{% else %}Subfactores completados{% endif %}</h2><p class="mx-auto mt-2 max-w-lg text-sm leading-6 text-guios-muted">{% if invalidated_result %}Se modificó información de la evaluación. Genera nuevamente el resultado para actualizar ponderaciones, FODA y recomendación.{% else %}La información está completa. El resultado se generará exclusivamente con los valores guardados en esta evaluación.{% endif %}</p><div class="mt-6 flex flex-wrap justify-center gap-3"><a class="btn-secondary" href="{% url 'evaluations:subfactors' evaluation.id %}">← Revisar subfactores</a><form method="post">{% csrf_token %}<button class="btn-primary" type="submit">Generar resultado</button></form></div></div>
+    </div>
+  </article>
+{% endblock %}

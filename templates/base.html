@@ -1,0 +1,125 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es" class="overflow-x-hidden">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="GUIOS Eval - Evaluación para la adopción de software FLOSS">
+  <title>{% block title %}{{ page_title|default:"Inicio" }}{% endblock %} | GUIOS Eval</title>
+  <link rel="icon" href="{% static 'images/guios-mark.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body class="app-transition min-h-screen overflow-x-hidden bg-guios-bg text-guios-text antialiased">
+  <div class="min-h-screen">
+    <div id="sidebar-backdrop" class="fixed inset-0 z-30 hidden bg-slate-950/35 lg:hidden" data-sidebar-close></div>
+
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 flex h-screen w-64 -translate-x-full flex-col bg-gradient-to-b from-guios-navy to-[#162d4a] text-white shadow-[12px_0_35px_rgba(30,58,95,0.08)] transition-transform duration-200 lg:translate-x-0">
+      <div class="flex h-20 items-center gap-3 border-b border-white/10 px-6">
+        <img class="h-11 w-11 rounded-2xl shadow-soft" src="{% static 'images/guios-mark.svg' %}" alt="Logo de GUIOS Eval">
+        <div>
+          <p class="text-lg font-extrabold leading-none tracking-tight">GUIOS</p>
+          <p class="mt-1 text-[11px] font-bold uppercase tracking-[0.24em] text-blue-300">Eval</p>
+        </div>
+        <button class="ml-auto rounded-lg p-2 text-white/60 hover:bg-white/10 lg:hidden" type="button" aria-label="Cerrar menu" data-sidebar-close>
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <nav class="flex-1 overflow-y-auto px-4 py-6" aria-label="Navegacion principal">
+        <p class="px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-white/35">Principal</p>
+        <a href="{% url 'dashboard' %}" class="nav-link {% if active_nav == 'dashboard' %}nav-link-active{% endif %}">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          Inicio
+        </a>
+        <a href="{% url 'evaluations:index' %}" class="nav-link {% if active_nav == 'evaluations' %}nav-link-active{% endif %}">
+          <svg viewBox="0 0 24 24"><path d="M9 5h10M9 12h10M9 19h10M5 5h.01M5 12h.01M5 19h.01"/></svg>
+          Evaluaciones
+        </a>
+        <a href="{% url 'catalog:index' %}" class="nav-link {% if active_nav == 'catalog' %}nav-link-active{% endif %}">
+          <svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></svg>
+          Administración
+        </a>
+
+        <p class="mt-7 px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-white/35">Análisis</p>
+        <a href="{% url 'evaluations:results' %}" class="nav-link {% if active_nav == 'results' %}nav-link-active{% endif %}">
+          <svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>
+          Resultados
+        </a>
+        <a href="{% url 'reports:index' %}" class="nav-link {% if active_nav == 'reports' %}nav-link-active{% endif %}">
+          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>
+          Reportes
+        </a>
+
+        <p class="mt-7 px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-white/35">Sistema</p>
+        <a href="{% url 'accounts:configuration' %}" class="nav-link {% if active_nav == 'configuration' %}nav-link-active{% endif %}">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3A1.7 1.7 0 0 0 10 3V2.8h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1z"/></svg>
+          Configuración
+        </a>
+      </nav>
+
+      <div class="m-4 rounded-2xl border border-white/10 bg-white/[0.06] p-3">
+        <div class="flex items-center gap-3">
+          <div class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-guios-blue text-sm font-bold">{{ user.first_name|first|default:user.username|first|upper }}</div>
+          <div class="min-w-0">
+            <p class="truncate text-sm font-semibold">{{ user.get_full_name|default:user.username }}</p>
+            <p class="truncate text-xs text-white/45">{{ guios_profile.get_role_display|default:"Evaluador" }}</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="min-w-0 max-w-full lg:ml-64 lg:w-[calc(100%-16rem)]">
+      <header class="sticky top-0 z-20 flex h-20 items-center gap-3 border-b border-slate-200/60 bg-white/90 px-4 shadow-[0_4px_18px_rgba(30,58,95,0.025)] backdrop-blur-xl md:px-8">
+        <button class="rounded-xl border border-slate-200 p-2.5 text-slate-600 lg:hidden" type="button" aria-label="Abrir menu" aria-controls="sidebar" data-sidebar-open>
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+
+        <div class="relative hidden max-w-sm flex-1 sm:block">
+          <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-guios-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+          <input class="w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-100 py-2.5 pl-10 pr-4 text-sm text-guios-muted" type="search" placeholder="Búsqueda global no disponible" aria-label="Búsqueda global no disponible" disabled>
+        </div>
+
+        <div class="ml-auto flex items-center gap-2">
+          <div class="relative" data-dropdown>
+            <button class="header-icon" type="button" aria-label="Notificaciones" aria-expanded="false" data-dropdown-trigger>
+              <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+            </button>
+            <div class="dropdown-panel right-0 w-80" data-dropdown-panel>
+              <div class="border-b border-slate-100 px-4 py-3">
+                <p class="text-sm font-bold">Notificaciones</p>
+                <p class="text-xs text-guios-muted">Avisos del sistema</p>
+              </div>
+              <div class="p-5 text-center"><p class="text-sm font-semibold">Sin notificaciones registradas</p><p class="mt-1 text-xs text-guios-muted">Los avisos reales aparecerán aquí.</p></div>
+            </div>
+          </div>
+
+          <div class="relative" data-dropdown>
+            <button class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-left transition hover:bg-slate-50" type="button" aria-expanded="false" data-dropdown-trigger>
+              <span class="grid h-8 w-8 place-items-center rounded-full bg-guios-navy text-xs font-bold text-white">{{ user.first_name|first|default:user.username|first|upper }}</span>
+              <span class="hidden md:block"><span class="block text-xs font-semibold">{{ user.get_full_name|default:user.username }}</span><span class="block text-[11px] text-guios-muted">{{ guios_profile.get_role_display|default:"Evaluador" }}</span></span>
+              <svg class="hidden h-4 w-4 text-guios-muted md:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="dropdown-panel right-0 w-56" data-dropdown-panel>
+              <div class="border-b border-slate-100 px-4 py-3">
+                <p class="truncate text-sm font-semibold">{{ user.get_full_name|default:user.username }}</p>
+                <p class="truncate text-xs text-guios-muted">{{ user.email|default:"Sin correo registrado" }}</p>
+              </div>
+              <a class="dropdown-link" href="{% url 'accounts:configuration' %}">Configuración del perfil</a>
+              <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="dropdown-link w-full text-left text-red-600" type="submit">Cerrar sesión</button></form>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="min-w-0 max-w-full overflow-x-hidden p-4 md:p-8">
+        {% include "components/messages.html" %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+  <div id="toast-container" class="pointer-events-none fixed bottom-5 right-5 z-[60] space-y-2" aria-live="polite"></div>
+  <script src="{% static 'js/app.js' %}" defer></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

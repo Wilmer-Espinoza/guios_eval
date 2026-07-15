@@ -1,0 +1,48 @@
+# Entorno y secretos
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+env/
+
+# Python y pruebas
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Bases y datos generados localmente
+db.sqlite3
+*.sqlite3
+media/
+staticfiles/
+
+# Node/Tailwind
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Editores y sistema operativo
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Temporales y copias
+*.log
+*.tmp
+*.bak
+*.swp
+*.zip
+*.rar
+
+# Documentos académicos binarios no requeridos en tiempo de ejecución
+*.docx
+*.pdf
+*.pptx
+*.xlsx

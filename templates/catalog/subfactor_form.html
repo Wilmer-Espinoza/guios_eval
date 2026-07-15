@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{% if subfactor %}Editar subfactor{% else %}Nuevo subfactor{% endif %}{% endblock %}
+{% block content %}
+  <section class="mx-auto max-w-3xl">
+    <div class="mb-7"><a class="text-sm font-semibold text-guios-blue hover:underline" href="{% url 'catalog:factor_subfactors' cancel_factor_id|default:parent_factor.id %}">← Volver a subfactores</a><p class="mt-5 text-sm font-semibold text-guios-blue">{{ parent_factor.nombre }}</p><h1 class="mt-1 text-3xl font-bold tracking-tight">{% if subfactor %}Editar subfactor{% else %}Nuevo subfactor{% endif %}</h1></div>
+    <form class="card overflow-hidden" method="post" novalidate>
+      {% csrf_token %}
+      <div class="space-y-5 p-6">
+        {% for field in form %}
+          <div class="{% if field.name == 'is_active' %}flex items-center gap-3 rounded-xl bg-slate-50 p-4{% endif %}">{% if field.name == 'is_active' %}{{ field }}<label class="text-sm font-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>{% else %}<label class="mb-2 block text-sm font-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% endif %}{% for error in field.errors %}<p class="mt-1 text-xs font-medium text-red-600">{{ error }}</p>{% endfor %}</div>
+        {% endfor %}
+        {% for error in form.non_field_errors %}<p class="text-sm font-medium text-red-600">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="flex justify-end gap-3 border-t border-slate-100 bg-slate-50/60 px-6 py-4"><a class="btn-secondary" href="{% url 'catalog:factor_subfactors' cancel_factor_id|default:parent_factor.id %}">Cancelar</a><button class="btn-primary" type="submit">Guardar subfactor</button></div>
+    </form>
+  </section>
+{% endblock %}

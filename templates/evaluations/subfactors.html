@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Subfactores{% endblock %}
+{% block content %}
+  <section class="mb-6 rounded-3xl border border-slate-200/70 bg-white p-6 shadow-card">
+    <p class="text-sm font-semibold text-guios-blue">{{ evaluation.software.nombre }} · {{ evaluation.organization.nombre }}</p>
+    <h1 class="mt-1 text-3xl font-extrabold tracking-tight text-guios-navy">Evaluación de subfactores</h1>
+    <p class="mt-2 max-w-3xl text-sm leading-6 text-guios-muted">Selecciona el nivel de cumplimiento de cada subfactor. Cada cambio se guarda automáticamente y puede retomarse posteriormente.</p>
+  </section>
+
+  {% include "evaluations/components/stepper.html" %}
+  {% include "ai_assistant/section_help.html" %}
+
+  <section class="card-lift mb-6 p-5">
+    <div class="mb-3 flex items-center justify-between gap-4">
+      <div>
+        <p class="text-sm font-bold text-guios-navy">Progreso general</p>
+        <p class="mt-1 text-xs text-guios-muted" data-global-progress-label>{{ completed_subfactors }} de {{ total_subfactors }} subfactores completados</p>
+      </div>
+      <span class="rounded-xl bg-emerald-50 px-3 py-2 text-lg font-extrabold text-emerald-700" data-global-progress-percent>{{ progress }}%</span>
+    </div>
+    <div class="h-2.5 overflow-hidden rounded-full bg-slate-100">
+      <div class="h-full rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.35)] transition-all duration-500" data-global-progress-bar style="width: {{ progress }}%"></div>
+    </div>
+  </section>
+
+  <section class="grid min-w-0 gap-6 xl:grid-cols-[280px_minmax(0,1fr)]">
+    <aside class="card-lift h-fit overflow-hidden">
+      <div class="border-b border-slate-100 bg-slate-50/50 px-5 py-4">
+        <h2 class="text-sm font-bold text-guios-navy">Factores relevantes</h2>
+        <p class="mt-1 text-xs text-guios-muted">Selecciona un factor para evaluarlo</p>
+      </div>
+      <nav class="max-h-[580px] space-y-1 overflow-y-auto p-2">
+        {% for factor in relevant_factors %}
+          <a class="factor-nav-item {% if factor.id == selected_factor.id %}is-active{% endif %}" href="?factor={{ factor.id }}" data-factor-nav-link data-factor-progress="{{ factor.id }}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <span class="dimension-dot {% if factor.dimension_name_snapshot == 'Tecnológica' %}dimension-tech{% elif factor.dimension_name_snapshot == 'Organizacional' %}dimension-org{% else %}dimension-economic{% endif %}"></span>
+                <p class="mt-2 text-sm font-bold {% if factor.id == selected_factor.id %}text-guios-blue{% else %}text-guios-text{% endif %}">{{ factor.factor_name_snapshot }}</p>
+                <p class="mt-1 text-[11px] font-medium text-guios-muted">{{ factor.dimension_name_snapshot }}</p>
+              </div>
+              <span class="{% if factor.completed_subfactors != factor.total_subfactors %}hidden {% endif %}grid h-6 w-6 shrink-0 place-items-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-700" data-factor-complete-icon>✓</span>
+            </div>
+            <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100">
+              <div class="h-full rounded-full bg-emerald-400 transition-all duration-300" data-factor-progress-bar style="width: {% if factor.total_subfactors %}calc({{ factor.completed_subfactors }} / {{ factor.total_subfactors }} * 100%){% else %}0%{% endif %}"></div>
+            </div>
+            <p class="mt-1.5 text-[11px] text-guios-muted" data-factor-progress-label>{{ factor.completed_subfactors }} / {{ factor.total_subfactors }} evaluados</p>
+          </a>
+        {% endfor %}
+      </nav>
+    </aside>
+
+    <form method="post" class="min-w-0 max-w-full" data-subfactor-autosave-form novalidate>
+      {% csrf_token %}
+      <article class="card-lift overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-5">
+          <div>
+            <span class="dimension-chip {% if selected_factor.dimension_name_snapshot == 'Tecnológica' %}dimension-tech{% elif selected_factor.dimension_name_snapshot == 'Organizacional' %}dimension-org{% else %}dimension-economic{% endif %}">{{ selected_factor.dimension_name_snapshot }}</span>
+            <h2 class="mt-2 text-lg font-extrabold text-guios-navy">{{ selected_factor.factor_name_snapshot }}</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="autosave-status is-saved" data-subfactor-autosave-status role="status" aria-live="polite"><span class="autosave-dot"></span><span data-subfactor-autosave-label>Guardado</span></span>
+            <span class="importance-badge importance-{{ selected_factor.importancia_relativa }}">{{ selected_factor.get_importancia_relativa_display }}</span>
+            {% if selected_factor.ponderacion_media %}<span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold">Media {{ selected_factor.ponderacion_media|floatformat:2 }}</span><span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-guios-blue">{{ selected_factor.get_foda_display }}</span>{% endif %}
+          </div>
+        </div>
+
+        <div class="max-w-full overflow-x-auto overscroll-x-contain">
+          <table class="w-full min-w-[1020px] text-left">
+            <thead class="border-b border-slate-200 bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-guios-muted">
+              <tr><th class="px-5 py-4">Subfactor</th><th class="w-[430px] px-4 py-4">Nivel de cumplimiento</th><th class="w-36 px-4 py-4">Ponderación</th><th class="w-28 px-5 py-4">Estado</th></tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              {% for row in subfactor_rows %}{% with selected=row.field.value|stringformat:"s" %}
+                <tr class="transition hover:bg-slate-50/70" data-subfactor-row="{{ row.subfactor.id }}">
+                  <td class="px-5 py-4">
+                    <p class="text-sm font-semibold leading-6">{{ row.subfactor.subfactor_name_snapshot }}</p>
+                    {% if row.subfactor.description_snapshot %}<p class="mt-1 text-xs leading-5 text-guios-muted">{{ row.subfactor.description_snapshot }}</p>{% endif %}
+                  </td>
+                  <td class="px-4 py-4">
+                    <fieldset class="segmented-grid compliance-grid" aria-label="Nivel de cumplimiento de {{ row.subfactor.subfactor_name_snapshot }}" data-compliance-group data-last-saved="{% if row.subfactor.nivel_cumplimiento %}{{ row.subfactor.nivel_cumplimiento }}{% endif %}">
+                      <label class="segmented-choice tone-danger"><input type="radio" name="{{ row.field.name }}" value="1" data-subfactor-autosave {% if selected == "1" %}checked{% endif %}><span>No cumple</span></label>
+                      <label class="segmented-choice tone-unknown"><input type="radio" name="{{ row.field.name }}" value="2" data-subfactor-autosave {% if selected == "2" %}checked{% endif %}><span>No se conoce</span></label>
+                      <label class="segmented-choice tone-warning"><input type="radio" name="{{ row.field.name }}" value="3" data-subfactor-autosave {% if selected == "3" %}checked{% endif %}><span>Cumple parcialmente</span></label>
+                      <label class="segmented-choice tone-success"><input type="radio" name="{{ row.field.name }}" value="4" data-subfactor-autosave {% if selected == "4" %}checked{% endif %}><span>Cumple</span></label>
+                    </fieldset>
+                    {% for error in row.field.errors %}<p class="mt-1 text-xs text-red-600">{{ error }}</p>{% endfor %}
+                  </td>
+                  <td class="px-4 py-4">
+                    <div class="min-w-[110px]" data-subfactor-weight>
+                      <div class="flex items-center justify-between text-xs">
+                        <span class="font-extrabold {% if row.subfactor.ponderacion %}text-guios-navy{% else %}text-slate-400{% endif %}" data-subfactor-weight-value>{% if row.subfactor.ponderacion %}{{ row.subfactor.ponderacion|floatformat:2 }}{% else %}—{% endif %}</span>
+                        <span class="text-guios-muted {% if not row.subfactor.ponderacion %}hidden{% endif %}" data-subfactor-weight-scale>de 4</span>
+                      </div>
+                      <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                        <div class="h-full rounded-full bg-guios-blue transition-all duration-300" data-subfactor-weight-bar style="width: {% if row.subfactor.ponderacion %}calc({{ row.subfactor.ponderacion }} / 4 * 100%){% else %}0%{% endif %}"></div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-5 py-4"><span data-subfactor-status class="{% if row.subfactor.is_pending %}status-inactive{% else %}status-active{% endif %}">{% if row.subfactor.is_pending %}Pendiente{% else %}Evaluado{% endif %}</span></td>
+                </tr>
+              {% endwith %}{% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <a class="btn-secondary" href="{% url 'evaluations:factors' evaluation.id %}">← Anterior</a>
+        <div class="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
+          <span class="text-xs font-medium text-guios-muted">Los cambios se guardan automáticamente.</span>
+          <button class="btn-primary disabled:cursor-not-allowed disabled:opacity-50" type="submit" name="action" value="result" data-view-result-button {% if not all_complete %}disabled title="Completa todos los subfactores para continuar"{% endif %}>Ver resultado →</button>
+        </div>
+      </div>
+    </form>
+  </section>
+{% endblock %}

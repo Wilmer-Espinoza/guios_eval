@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Vista previa del reporte{% endblock %}
+{% block content %}
+<section class="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+  <div><p class="text-sm font-semibold text-guios-blue">Evaluación #{{ evaluation.id }} · Reporte v{{ report.version }}</p><h1 class="mt-1 text-3xl font-bold tracking-tight">Vista previa del reporte</h1><p class="mt-2 text-sm text-guios-muted">{{ organization.nombre }} · {{ software.nombre }} · Generado {{ report.generated_at|date:"d/m/Y H:i" }}</p></div>
+  <div class="flex flex-wrap gap-3"><a class="btn-secondary" href="{% url 'evaluations:result' evaluation.id %}">← Volver al resultado</a><a class="btn-primary" href="{% url 'reports:download_pdf' report.id %}">Descargar PDF</a></div>
+</section>
+{% include "evaluations/components/stepper.html" %}
+
+<article class="card mb-6 border-blue-200 p-7">
+  <div class="grid gap-5 md:grid-cols-[auto_1fr_auto] md:items-center"><span class="grid h-20 w-20 place-items-center rounded-2xl text-4xl font-extrabold text-white {% if result.recommendation_code == 'A' %}bg-emerald-600{% elif result.recommendation_code == 'B' %}bg-amber-500{% else %}bg-red-600{% endif %}">{{ result.recommendation_code }}</span><div><p class="text-xs font-bold uppercase tracking-wider text-guios-muted">Recomendación final</p><h2 class="mt-2 text-2xl font-bold">{{ result.recommendation_title }}</h2><p class="mt-2 text-sm leading-6 text-guios-muted">{{ result.recommendation_description }}</p></div><div class="rounded-2xl bg-slate-50 px-6 py-5 text-center"><p class="text-xs font-bold uppercase text-guios-muted">Puntaje</p><p class="mt-1 text-3xl font-extrabold">{{ result.puntaje_global|floatformat:2 }}</p><p class="text-xs text-guios-muted">sobre 4</p></div></div>
+</article>
+
+<section class="mb-6 grid gap-4 lg:grid-cols-2">
+  <article class="card p-6"><h2 class="font-bold">Organización</h2><dl class="mt-4 grid grid-cols-2 gap-4 text-sm"><div><dt class="text-guios-muted">Nombre</dt><dd class="font-semibold">{{ organization.nombre }}</dd></div><div><dt class="text-guios-muted">RUC</dt><dd>{{ organization.ruc }}</dd></div><div><dt class="text-guios-muted">Sector</dt><dd>{{ organization.sector }}</dd></div><div><dt class="text-guios-muted">Correo</dt><dd>{{ organization.correo_institucional }}</dd></div></dl></article>
+  <article class="card p-6"><h2 class="font-bold">Software evaluado</h2><dl class="mt-4 grid grid-cols-2 gap-4 text-sm"><div><dt class="text-guios-muted">Nombre</dt><dd class="font-semibold">{{ software.nombre }}</dd></div><div><dt class="text-guios-muted">Versión</dt><dd>{{ software.version }}</dd></div><div><dt class="text-guios-muted">Licencia</dt><dd>{{ software.licencia }}</dd></div><div><dt class="text-guios-muted">Proveedor</dt><dd>{{ software.proveedor }}</dd></div></dl></article>
+</section>
+
+<section class="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+  <article class="card border-emerald-200 p-5"><p class="font-bold text-emerald-700">Fortalezas</p><p class="mt-2 text-3xl font-extrabold">{{ result.total_fortalezas }}</p></article>
+  <article class="card border-blue-200 p-5"><p class="font-bold text-guios-blue">Oportunidades</p><p class="mt-2 text-3xl font-extrabold">{{ result.total_oportunidades }}</p></article>
+  <article class="card border-amber-200 p-5"><p class="font-bold text-amber-700">Debilidades</p><p class="mt-2 text-3xl font-extrabold">{{ result.total_debilidades }}</p></article>
+  <article class="card border-red-200 p-5"><p class="font-bold text-red-700">Amenazas</p><p class="mt-2 text-3xl font-extrabold">{{ result.total_amenazas }}</p></article>
+</section>
+
+{% if ai_analysis %}<section class="mb-6">{% with analysis=ai_analysis analysis_title="Análisis complementario con IA" %}{% include "ai_assistant/analysis_card.html" %}{% endwith %}</section>{% endif %}
+
+<section class="card overflow-hidden"><div class="border-b border-slate-100 px-6 py-5"><h2 class="font-bold">Factores evaluados</h2></div><div class="overflow-x-auto"><table class="w-full min-w-[900px] text-left"><thead class="bg-slate-50 text-xs font-bold uppercase text-guios-muted"><tr><th class="px-5 py-4">Factor</th><th class="px-4 py-4">Dimensión</th><th class="px-4 py-4">Alcance</th><th class="px-4 py-4">Ponderación</th><th class="px-5 py-4">FODA</th></tr></thead><tbody class="divide-y divide-slate-100">{% for factor in relevant_factors %}<tr><td class="px-5 py-4 text-sm font-semibold">{{ factor.factor_name_snapshot }}</td><td class="px-4 py-4 text-sm">{{ factor.dimension_name_snapshot }}</td><td class="px-4 py-4 text-sm">{{ factor.get_alcance_display }}</td><td class="px-4 py-4 text-sm font-bold">{{ factor.ponderacion_media|floatformat:2 }}</td><td class="px-5 py-4 text-sm">{{ factor.get_foda_display }}</td></tr>{% endfor %}</tbody></table></div></section>
+
+<p class="mt-4 text-xs text-guios-muted">La descarga conserva la versión v{{ report.version }} y no crea registros adicionales.</p>
+{% endblock %}

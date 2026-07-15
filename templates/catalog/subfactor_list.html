@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Subfactores de {{ factor.nombre }}{% endblock %}
+{% block content %}
+  <section class="mb-7 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+    <div><a class="text-sm font-semibold text-guios-blue hover:underline" href="{% url 'catalog:index' %}">← Volver a factores</a><p class="mt-5 text-sm font-semibold text-guios-blue">{{ factor.dimension.nombre }}</p><h1 class="mt-1 text-3xl font-bold tracking-tight">{{ factor.nombre }}</h1><p class="mt-2 text-sm text-guios-muted">Subfactores asociados al criterio seleccionado.</p></div>
+    {% if can_manage_catalog %}<a class="btn-primary" href="{% url 'catalog:subfactor_create' factor.id %}"><span class="text-lg">+</span> Nuevo subfactor</a>{% endif %}
+  </section>
+
+  <section class="card mb-5 flex flex-wrap items-center justify-between gap-4 p-4">
+    <div class="flex flex-wrap gap-2"><span class="importance-badge importance-{{ factor.importancia_sugerida }}">{{ factor.get_importancia_sugerida_display }}</span><span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-guios-muted">{{ factor.get_alcance_predeterminado_display }}</span>{% if factor.is_active %}<span class="status-active">Factor activo</span>{% else %}<span class="status-inactive">Factor inactivo</span>{% endif %}</div>
+    <form class="flex items-center gap-2" method="get"><label class="text-xs font-bold text-guios-muted" for="subfactor-status">Estado</label><select class="rounded-lg border border-slate-200 px-3 py-2 text-sm" id="subfactor-status" name="estado" onchange="this.form.submit()"><option value="">Todos</option><option value="activo" {% if status == 'activo' %}selected{% endif %}>Activos</option><option value="inactivo" {% if status == 'inactivo' %}selected{% endif %}>Inactivos</option></select></form>
+  </section>
+
+  <section class="card overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-[760px] text-left">
+        <thead class="border-b border-slate-200 bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-guios-muted"><tr><th class="w-20 px-5 py-4 text-center">Orden</th><th class="px-4 py-4">Subfactor</th><th class="px-4 py-4">Descripción</th><th class="px-4 py-4">Estado</th><th class="px-5 py-4 text-right">Acciones</th></tr></thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for subfactor in subfactors %}
+            <tr class="hover:bg-slate-50/70"><td class="px-5 py-4 text-center text-sm font-bold text-guios-muted">{{ subfactor.orden }}</td><td class="max-w-xl px-4 py-4 text-sm font-medium leading-6">{{ subfactor.nombre }}</td><td class="max-w-sm px-4 py-4 text-xs leading-5 text-guios-muted">{{ subfactor.descripcion|default:"—" }}</td><td class="px-4 py-4">{% if subfactor.is_active %}<span class="status-active">Activo</span>{% else %}<span class="status-inactive">Inactivo</span>{% endif %}</td><td class="px-5 py-4"><div class="flex justify-end gap-2">{% if can_manage_catalog %}<a class="table-action" href="{% url 'catalog:subfactor_edit' subfactor.id %}">Editar</a><form method="post" action="{% url 'catalog:subfactor_toggle' subfactor.id %}" data-confirm="¿Deseas {% if subfactor.is_active %}desactivar{% else %}activar{% endif %} este subfactor?">{% csrf_token %}<button class="table-action {% if subfactor.is_active %}text-red-600{% else %}text-emerald-600{% endif %}" type="submit">{% if subfactor.is_active %}Desactivar{% else %}Activar{% endif %}</button></form>{% endif %}</div></td></tr>
+          {% empty %}<tr><td class="px-6 py-16 text-center text-sm text-guios-muted" colspan="5">No existen subfactores para el filtro seleccionado.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,23 @@
+<article class="ai-card" data-ai-panel data-ai-expanded="true" data-ai-storage-key="{{ analysis_storage_key|default:'ai-analysis-' }}{{ analysis.id }}">
+  <header class="ai-card-header">
+    <div class="min-w-0">
+      <p class="ai-card-eyebrow">{{ analysis_title|default:"Análisis complementario con IA" }}</p>
+      <p class="ai-card-meta">{{ analysis.generated_at|date:"d/m/Y H:i" }} · {{ analysis.model_used }}</p>
+    </div>
+    <div class="flex flex-wrap items-center justify-end gap-2">
+      <span class="ai-support-badge">Apoyo interpretativo</span>
+      <button class="ai-toggle-button" type="button" data-ai-toggle aria-expanded="true" aria-controls="ai-analysis-content-{{ analysis.id }}" data-label-open="Ver análisis" data-label-close="Ocultar">
+        <span data-ai-toggle-label>Ocultar</span>
+        <svg class="ai-toggle-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 8 4 4 4-4"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="ai-collapse" id="ai-analysis-content-{{ analysis.id }}" data-ai-content>
+    <div class="ai-collapse-inner">
+      <div class="ai-card-body">
+        <div class="ai-generated-content">{{ analysis.content }}</div>
+        <p class="ai-card-note">{{ analysis_note|default:"Este análisis fue generado como apoyo interpretativo. Los cálculos y la recomendación final provienen del método GUIOS Eval." }}</p>
+      </div>
+    </div>
+  </div>
+</article>

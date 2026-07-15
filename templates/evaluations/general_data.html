@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{% if is_new %}Nueva evaluación{% else %}Datos generales{% endif %}{% endblock %}
+{% block content %}
+  <section class="mb-6"><p class="text-sm font-semibold text-guios-blue">Evaluación por pasos</p><h1 class="mt-1 text-3xl font-bold tracking-tight">{% if is_new %}Nueva evaluación{% else %}Datos generales{% endif %}</h1><p class="mt-2 text-sm text-guios-muted">Registra el contexto de la organización y la solución FLOSS que será analizada.</p></section>
+  {% include "evaluations/components/stepper.html" %}
+  {% include "ai_assistant/section_help.html" %}
+  <form class="space-y-6" method="post">
+    {% csrf_token %}
+    {% if organization_form.errors or software_form.errors or evaluation_form.errors %}<div class="rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700" role="alert"><p class="font-semibold">No se pudo iniciar la evaluación.</p><p class="mt-1 text-xs leading-5">Revise los campos señalados. Los datos ingresados se conservaron para que pueda corregirlos.</p></div>{% endif %}
+    <section class="card overflow-hidden">
+      <div class="border-b border-slate-100 px-6 py-5"><h2 class="text-base font-bold">Datos de la organización</h2><p class="mt-1 text-xs text-guios-muted">Información institucional donde se plantea adoptar el software.</p></div>
+      <div class="grid gap-5 p-6 md:grid-cols-2">
+        {% for field in organization_form %}<div class="form-field {% if field.errors %}has-error{% endif %} {% if field.name == 'nombre' or field.name == 'direccion' %}md:col-span-2{% endif %}"><label class="mb-2 block text-sm font-semibold" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="ml-1 text-red-500" aria-hidden="true">*</span>{% endif %}</label>{{ field }}{% if field.help_text %}<p class="form-help">{{ field.help_text }}</p>{% endif %}{% for error in field.errors %}<p class="form-error" role="alert">{{ error }}</p>{% endfor %}</div>{% endfor %}
+        {% for error in organization_form.non_field_errors %}<p class="md:col-span-2 text-sm text-red-600">{{ error }}</p>{% endfor %}
+      </div>
+    </section>
+    <section class="card overflow-hidden">
+      <div class="border-b border-slate-100 px-6 py-5"><h2 class="text-base font-bold">Software a evaluar</h2><p class="mt-1 text-xs text-guios-muted">Características principales de la solución tecnológica.</p></div>
+      <div class="grid gap-5 p-6 md:grid-cols-2">
+        {% for field in software_form %}<div class="form-field {% if field.errors %}has-error{% endif %} {% if field.name == 'nombre' or field.name == 'descripcion' %}md:col-span-2{% endif %}"><label class="mb-2 block text-sm font-semibold" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="ml-1 text-red-500" aria-hidden="true">*</span>{% endif %}</label>{{ field }}{% if field.help_text %}<p class="form-help">{{ field.help_text }}</p>{% endif %}{% for error in field.errors %}<p class="form-error" role="alert">{{ error }}</p>{% endfor %}</div>{% endfor %}
+        {% for error in software_form.non_field_errors %}<p class="md:col-span-2 text-sm text-red-600">{{ error }}</p>{% endfor %}
+      </div>
+    </section>
+    <section class="card p-6"><label class="mb-2 block text-sm font-semibold" for="{{ evaluation_form.observations.id_for_label }}">Observaciones</label>{{ evaluation_form.observations }}{% for error in evaluation_form.observations.errors %}<p class="mt-1 text-xs text-red-600">{{ error }}</p>{% endfor %}</section>
+    <div class="flex flex-wrap justify-between gap-3"><a class="btn-secondary" href="{% url 'evaluations:index' %}">Cancelar</a><button class="btn-primary" type="submit">Guardar y continuar →</button></div>
+  </form>
+{% endblock %}

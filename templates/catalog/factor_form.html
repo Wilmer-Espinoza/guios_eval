@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{% if factor %}Editar factor{% else %}Nuevo factor{% endif %}{% endblock %}
+{% block content %}
+  <section class="mx-auto max-w-4xl">
+    <div class="mb-7"><a class="text-sm font-semibold text-guios-blue hover:underline" href="{% url 'catalog:index' %}">← Volver al catálogo</a><h1 class="mt-4 text-3xl font-bold tracking-tight">{% if factor %}Editar factor{% else %}Nuevo factor{% endif %}</h1><p class="mt-2 text-sm text-guios-muted">Define la clasificación y las importancias base del criterio GUIOS.</p></div>
+    <form class="card overflow-hidden" method="post" novalidate>
+      {% csrf_token %}
+      <div class="border-b border-slate-100 bg-guios-navy px-6 py-5 text-white"><h2 class="font-bold">Datos del factor</h2><p class="mt-1 text-xs text-white/55">Los campos marcados son necesarios para ordenar el catálogo.</p></div>
+      <div class="grid gap-5 p-6 md:grid-cols-2">
+        {% for field in form %}
+          <div class="{% if field.name == 'descripcion' or field.name == 'nombre' %}md:col-span-2{% endif %} {% if field.name == 'is_active' %}flex items-center gap-3 rounded-xl bg-slate-50 p-4 md:col-span-2{% endif %}">
+            {% if field.name == 'is_active' %}{{ field }}<label class="text-sm font-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>{% else %}<label class="mb-2 block text-sm font-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% endif %}
+            {% if field.help_text %}<p class="mt-1 text-xs text-guios-muted">{{ field.help_text }}</p>{% endif %}
+            {% for error in field.errors %}<p class="mt-1 text-xs font-medium text-red-600">{{ error }}</p>{% endfor %}
+          </div>
+        {% endfor %}
+        {% for error in form.non_field_errors %}<p class="md:col-span-2 text-sm font-medium text-red-600">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="flex justify-end gap-3 border-t border-slate-100 bg-slate-50/60 px-6 py-4"><a class="btn-secondary" href="{% url 'catalog:index' %}">Cancelar</a><button class="btn-primary" type="submit">Guardar factor</button></div>
+    </form>
+  </section>
+{% endblock %}

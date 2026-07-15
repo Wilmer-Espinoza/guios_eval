@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Configuración{% endblock %}
+{% block content %}
+  <section class="mb-7"><p class="text-sm font-semibold text-guios-blue">Preferencias del sistema</p><h1 class="mt-1 text-3xl font-extrabold tracking-tight text-guios-navy">Configuración</h1><p class="mt-2 max-w-2xl text-sm leading-6 text-guios-muted">Consulta la información de tu cuenta y las preferencias disponibles en esta versión de GUIOS Eval.</p></section>
+  <div class="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1.25fr)_minmax(320px,0.75fr)]">
+    <section class="space-y-6">
+      <article class="card-lift overflow-hidden">
+        <div class="flex flex-col gap-5 border-b border-slate-100 bg-gradient-to-r from-guios-navy to-[#294f7c] p-6 text-white sm:flex-row sm:items-center">
+          <div class="grid h-20 w-20 shrink-0 place-items-center rounded-3xl border border-white/20 bg-white/10 text-3xl font-extrabold shadow-soft">{{ user.first_name|first|default:user.username|first|upper }}</div>
+          <div class="min-w-0"><p class="text-xs font-bold uppercase tracking-[0.2em] text-blue-200">Perfil del usuario</p><h2 class="mt-2 truncate text-xl font-extrabold">{{ user.get_full_name|default:user.username }}</h2><p class="mt-1 text-sm text-white/65">{{ guios_profile.get_role_display }}</p></div>
+          <span class="inline-flex w-fit rounded-full border border-emerald-300/30 bg-emerald-300/15 px-3 py-1 text-xs font-bold text-emerald-100 sm:ml-auto">Sesión activa</span>
+        </div>
+        <div class="grid gap-5 p-6 sm:grid-cols-2">
+          <label class="block"><span class="config-label">Usuario</span><input class="config-input" value="{{ user.username }}" readonly aria-readonly="true"></label>
+          <label class="block"><span class="config-label">Rol asignado</span><input class="config-input" value="{{ guios_profile.get_role_display }}" readonly aria-readonly="true"></label>
+          <label class="block"><span class="config-label">Nombre completo</span><input class="config-input" value="{{ user.get_full_name|default:'Sin registrar' }}" readonly aria-readonly="true"></label>
+          <label class="block"><span class="config-label">Correo electrónico</span><input class="config-input" value="{{ user.email|default:'Sin registrar' }}" readonly aria-readonly="true"></label>
+        </div>
+        <div class="flex flex-col gap-3 border-t border-slate-100 bg-slate-50/60 px-6 py-4 sm:flex-row sm:items-center sm:justify-between"><p class="text-xs leading-5 text-guios-muted">La edición del perfil se administra desde el panel autorizado.</p><button class="btn-primary cursor-not-allowed opacity-50" type="button" disabled title="Edición de perfil no disponible en esta versión">Guardar perfil</button></div>
+      </article>
+      <article class="card-lift p-6"><div class="mb-5"><h2 class="font-extrabold text-guios-navy">Tema de la interfaz</h2><p class="mt-1 text-sm text-guios-muted">La apariencia clara está optimizada para la lectura de evaluaciones.</p></div><div class="grid gap-3 sm:grid-cols-2"><div class="rounded-2xl border-2 border-guios-blue bg-blue-50/50 p-4"><div class="mb-3 h-20 rounded-xl border border-slate-200 bg-white p-2 shadow-sm"><div class="h-full w-1/4 rounded-lg bg-guios-navy"></div></div><div class="flex items-center justify-between"><span class="text-sm font-bold text-guios-navy">Tema claro</span><span class="status-active">Activo</span></div></div><div class="cursor-not-allowed rounded-2xl border border-slate-200 bg-slate-50 p-4 opacity-60" title="Tema oscuro no disponible"><div class="mb-3 h-20 rounded-xl bg-slate-800 p-2"><div class="h-full w-1/4 rounded-lg bg-slate-950"></div></div><div class="flex items-center justify-between"><span class="text-sm font-bold">Tema oscuro</span><span class="status-inactive">No disponible</span></div></div></div></article>
+    </section>
+    <aside class="space-y-6">
+      <article class="card-lift divide-y divide-slate-100 overflow-hidden"><div class="p-6"><h2 class="font-extrabold text-guios-navy">Preferencias</h2><p class="mt-1 text-sm text-guios-muted">Funciones informativas de esta versión.</p></div><div class="config-setting"><div><p class="config-setting-title">Notificaciones</p><p class="config-setting-help">Avisos de actividad dentro del sistema.</p></div><label class="visual-toggle is-disabled" title="Configuración no disponible"><input type="checkbox" disabled><span></span></label></div><div class="config-setting"><div><p class="config-setting-title">Guardado automático</p><p class="config-setting-help">Use el botón Guardar cambios para conservar el avance.</p></div><label class="visual-toggle is-disabled" title="Configuración no disponible"><input type="checkbox" disabled><span></span></label></div></article>
+      <article class="card-lift p-6"><div class="flex items-center gap-3"><span class="grid h-11 w-11 place-items-center rounded-2xl bg-red-50 text-red-600"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 17l5-5-5-5M15 12H3M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/></svg></span><div><h2 class="font-extrabold text-guios-navy">Sesión</h2><p class="mt-1 text-xs text-guios-muted">Finaliza tu acceso de forma segura.</p></div></div><form class="mt-5" method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="inline-flex w-full items-center justify-center rounded-xl border border-red-200 bg-red-50 px-5 py-2.5 text-sm font-bold text-red-700 transition hover:-translate-y-px hover:bg-red-100 hover:shadow-sm" type="submit">Cerrar sesión</button></form></article>
+    </aside>
+  </div>
+{% endblock %}

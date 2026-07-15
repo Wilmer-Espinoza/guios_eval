@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Panel principal{% endblock %}
+{% block content %}
+  <section class="page-hero">
+    <div><p class="text-sm font-semibold text-guios-blue">Resumen general</p><h1 class="mt-1 text-3xl font-bold tracking-tight">Panel principal</h1><p class="mt-2 text-sm text-guios-muted">Datos actuales del catálogo y de tus evaluaciones FLOSS.</p></div>
+    <div class="flex flex-wrap gap-3">
+      {% if latest_evaluation %}<a class="btn-secondary" href="{% url continue_url_name latest_evaluation.id %}">Continuar evaluación</a>{% else %}<span class="btn-secondary cursor-not-allowed opacity-50" title="Sin evaluaciones en proceso">Continuar evaluación</span>{% endif %}
+      <a class="btn-primary" href="{% url 'evaluations:create' %}"><span class="text-lg leading-none">+</span> Nueva evaluación</a>
+    </div>
+  </section>
+
+  <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5" aria-label="Métricas reales del sistema">
+    {% for metric in metrics %}<article class="card p-5"><div class="mb-4 flex items-center justify-between"><span class="metric-icon metric-{{ metric.tone }}"><span class="h-2.5 w-2.5 rounded-full bg-current"></span></span><span class="text-[10px] font-bold uppercase tracking-wider text-guios-muted">Base de datos</span></div><p class="text-2xl font-bold">{{ metric.value }}</p><p class="mt-1 text-xs leading-5 text-guios-muted">{{ metric.label }}</p></article>{% endfor %}
+  </section>
+
+  <section class="mt-6 grid gap-6 xl:grid-cols-[1.4fr_0.8fr]">
+    <article class="card-soft overflow-hidden">
+      <div class="flex items-center justify-between border-b border-slate-100 px-6 py-5"><div><h2 class="text-base font-bold">Progreso de la última evaluación en proceso</h2><p class="mt-1 text-xs text-guios-muted">{% if latest_evaluation %}{{ latest_evaluation.software.nombre }} · {{ latest_evaluation.organization.nombre }}{% else %}Sin evaluaciones registradas{% endif %}</p></div>{% if latest_evaluation %}<span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-guios-blue">{{ latest_evaluation.get_status_display }}</span>{% endif %}</div>
+      {% if latest_evaluation %}
+        <div class="space-y-5 p-6">{% for item in progress_items %}<div><div class="mb-2 flex items-start justify-between gap-4"><div class="flex gap-3"><span class="grid h-7 w-7 shrink-0 place-items-center rounded-full {% if item.done %}bg-emerald-100 text-emerald-700{% else %}bg-slate-100 text-guios-muted{% endif %} text-xs font-bold">{% if item.done %}✓{% else %}{{ forloop.counter }}{% endif %}</span><div><p class="text-sm font-semibold">{{ item.label }}</p><p class="mt-0.5 text-xs text-guios-muted">{{ item.detail }}</p></div></div><span class="text-xs font-bold text-guios-muted">{{ item.percent }}%</span></div><div class="ml-10 h-2 overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full {% if item.done %}bg-emerald-400{% else %}bg-guios-blue{% endif %}" style="width: {{ item.percent }}%"></div></div></div>{% endfor %}</div>
+        <div class="border-t border-slate-100 bg-slate-50/60 px-6 py-4 text-right"><a class="text-sm font-bold text-guios-blue hover:underline" href="{% url continue_url_name latest_evaluation.id %}">Ir a evaluación →</a></div>
+      {% else %}
+        <div class="p-10 text-center"><p class="text-sm font-semibold">Sin información registrada</p><p class="mt-2 text-sm text-guios-muted">Crea una evaluación para comenzar a medir el progreso.</p><a class="btn-primary mt-5" href="{% url 'evaluations:create' %}">Nueva evaluación</a></div>
+      {% endif %}
+    </article>
+
+    <article class="card-soft overflow-hidden">
+      <div class="border-b border-slate-100 px-6 py-5"><h2 class="text-base font-bold">Actividad reciente</h2><p class="mt-1 text-xs text-guios-muted">Evaluaciones creadas o actualizadas realmente</p></div>
+      <div class="divide-y divide-slate-100 px-6">{% for item in recent_evaluations %}<div class="flex gap-3 py-5"><span class="mt-1 h-2.5 w-2.5 shrink-0 rounded-full bg-guios-blue ring-4 ring-blue-50"></span><div><p class="text-sm font-semibold">{{ item.software.nombre }}</p><p class="mt-1 text-xs leading-5 text-guios-muted">{{ item.organization.nombre }} · {{ item.get_status_display }}</p><p class="mt-1 text-[11px] text-guios-muted">Actualizada {{ item.updated_at|date:"d/m/Y H:i" }}</p></div></div>{% empty %}<div class="py-10 text-center"><p class="text-sm font-semibold">Sin actividad reciente registrada</p><p class="mt-1 text-xs text-guios-muted">No existen evaluaciones para mostrar.</p></div>{% endfor %}</div>
+      {% if latest_evaluation %}<div class="m-5 rounded-2xl bg-guios-soft-blue p-4"><p class="text-xs font-bold text-guios-navy">Factores relevantes</p><p class="mt-1 text-xs leading-5 text-guios-muted">La evaluación activa tiene {{ relevant_factors }} factores relevantes guardados.</p></div>{% endif %}
+      {% if latest_completed.result.status == 'VIGENTE' %}<div class="m-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4"><div class="flex items-center justify-between gap-3"><div><p class="text-xs font-bold text-emerald-700">Último resultado final</p><p class="mt-1 text-sm font-semibold">{{ latest_completed.software.nombre }} · Recomendación {{ latest_completed.result.recommendation_code }}</p><p class="mt-1 text-xs text-guios-muted">{{ latest_completed.result.recommendation_title }}</p></div><a class="table-action" href="{% url 'evaluations:result' latest_completed.id %}">Ver resultado</a></div></div>{% endif %}
+    </article>
+  </section>
+{% endblock %}

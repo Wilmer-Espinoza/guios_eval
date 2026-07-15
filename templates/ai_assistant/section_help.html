@@ -1,0 +1,44 @@
+{% if ai_section %}
+  <section class="mb-6">
+    {% if ai_section_help %}
+      <article class="ai-card" data-ai-panel data-ai-expanded="true" data-ai-storage-key="ai-help-{{ ai_section }}-{% if evaluation %}{{ evaluation.id }}{% else %}new-{{ request.user.id }}{% endif %}">
+        <header class="ai-card-header">
+          <div class="min-w-0">
+            <p class="ai-card-eyebrow">Guía para completar esta sección</p>
+            <p class="ai-card-meta">Ayuda generada con IA · {{ ai_section_help.generated_at|date:"d/m/Y H:i" }} · {{ ai_section_help.model_used }}</p>
+          </div>
+          <div class="flex flex-wrap items-center justify-end gap-2">
+            <span class="ai-support-badge">Apoyo interpretativo</span>
+            {% if ai_assistant_configured %}
+              <form method="post" action="{% url 'ai_assistant:section_help' ai_section %}" data-ai-regenerate data-ai-target-key="ai-help-{{ ai_section }}-{% if evaluation %}{{ evaluation.id }}{% else %}new-{{ request.user.id }}{% endif %}">
+                {% csrf_token %}{% if evaluation %}<input type="hidden" name="evaluation_id" value="{{ evaluation.id }}">{% endif %}{% if selected_factor %}<input type="hidden" name="selected_factor_id" value="{{ selected_factor.id }}">{% endif %}
+                <button class="ai-secondary-action" type="submit">Regenerar ayuda</button>
+              </form>
+            {% endif %}
+            <button class="ai-toggle-button" type="button" data-ai-toggle aria-expanded="true" aria-controls="ai-help-content-{{ ai_section }}" data-label-open="Ver ayuda" data-label-close="Ocultar">
+              <span data-ai-toggle-label>Ocultar</span>
+              <svg class="ai-toggle-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 8 4 4 4-4"/></svg>
+            </button>
+          </div>
+        </header>
+        <div class="ai-collapse" id="ai-help-content-{{ ai_section }}" data-ai-content>
+          <div class="ai-collapse-inner">
+            <div class="ai-card-body">
+              <div class="ai-generated-content">{{ ai_section_help.content }}</div>
+              <p class="ai-card-note">Esta ayuda no modifica los valores. Solo orienta la evaluación.</p>
+            </div>
+          </div>
+        </div>
+      </article>
+    {% else %}
+      <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-blue-100 bg-blue-50/50 px-5 py-4 shadow-sm">
+        <div><p class="text-sm font-bold text-guios-navy">¿Necesita orientación?</p><p class="mt-1 text-xs text-guios-muted">Reciba criterios prácticos para completar esta pantalla. La ayuda no modifica ningún valor.</p></div>
+        {% if ai_assistant_configured %}
+          <form method="post" action="{% url 'ai_assistant:section_help' ai_section %}">{% csrf_token %}{% if evaluation %}<input type="hidden" name="evaluation_id" value="{{ evaluation.id }}">{% endif %}{% if selected_factor %}<input type="hidden" name="selected_factor_id" value="{{ selected_factor.id }}">{% endif %}<button class="btn-secondary" type="submit">Ayuda con esta sección</button></form>
+        {% else %}
+          <div class="text-right"><button class="btn-secondary cursor-not-allowed opacity-60" type="button" disabled>Ayuda con esta sección</button><p class="mt-1 text-[10px] text-guios-muted">Asistente IA no configurado</p></div>
+        {% endif %}
+      </div>
+    {% endif %}
+  </section>
+{% endif %}
